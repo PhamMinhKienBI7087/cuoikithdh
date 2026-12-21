@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phòng thí nghiệm hormone 3D</title>
+<meta name="description" content="Mô phỏng 3D định tính về hormone thực vật (Sinh học 11, Bài 20): thí nghiệm cắt ngọn, tạo dáng bonsai, nuôi cấy mô và tạo cây hoàn chỉnh.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f1;--panel:#fff;--ink:#15241a;--mute:#5a6b5f;--line:#dbe4d6;--leaf:#2f8a3e;--acc:#ef8a1f;--aux:#ff8a1f;--cyt:#2f86ff;--ok:#1f7a2e;--bad:#b0322a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line)}
+.brand h1{margin:0;font-size:clamp(18px,2.6vw,24px);font-weight:800;letter-spacing:-.01em}
+.brand p{margin:0;color:var(--mute);font-size:12.5px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.tabs button{white-space:nowrap;flex:none}
+button{font:600 14px/1.2 inherit;font-family:inherit;min-height:42px;padding:9px 14px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:hover{border-color:#b9c9b2}
+button[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+button.go{background:var(--acc);border-color:var(--acc);color:#1d1205}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+.view{position:relative;min-height:0;background:#e9eef0}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hint{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.88);border-radius:8px;padding:5px 9px;font-size:12px;color:var(--mute);pointer-events:none}
+.legend{position:absolute;left:10px;bottom:44px;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.9);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600;pointer-events:none}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+#homeBtn{position:absolute;right:10px;top:10px;min-height:38px;padding:6px 10px;background:rgba(255,255,255,.92);font-size:13px}
+.panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:14px 16px 28px}
+.panel h2{margin:0 0 4px;font-size:18px;font-weight:800}
+.panel h3{margin:16px 0 6px;font-size:14.5px;font-weight:700}
+.panel p{margin:4px 0}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.row button{flex:1 1 auto}
+.sub{grid-template-columns:1fr 1fr!important;margin:0 0 12px!important;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;margin:8px 0}
+.sw{display:flex;align-items:center;gap:10px;min-height:38px;cursor:pointer;font-weight:600}
+.sw input{width:21px;height:21px;accent-color:var(--leaf);flex:none}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.prog i{display:block;height:100%;width:0;background:var(--acc)}
+#sch{width:100%;height:300px;display:block;background:#fbfcf9;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;color:var(--mute);font-size:12.5px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.sl{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2em;align-items:center;gap:8px;margin:6px 0}
+.sl label{font-weight:700}
+.sl b{text-align:right;font-size:17px}
+input[type=range]{width:100%;height:34px;accent-color:var(--acc)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+.stats span{background:#f4f8f1;border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:13px}
+.stats b{font-size:18px;margin-right:4px}
+.msg{background:#fff7ea;border:1px solid #f3d7ad;border-radius:10px;padding:9px 11px;font-size:13.5px;min-height:44px}
+ol.steps{padding-left:20px;margin:8px 0}
+ol.steps li{margin:3px 0;color:var(--mute)}
+ol.steps li.now{color:var(--ink);font-weight:700}
+ol.steps li.done{color:var(--ok)}
+ol.steps li.done::after{content:" ✓"}
+.fb{min-height:22px;margin:8px 0;font-size:14px}
+.note{font-size:12px;color:var(--mute);margin-top:14px;border-top:1px dashed var(--line);padding-top:8px}
+[hidden]{display:none!important}
+@media (max-width:860px){
+  body{height:auto;min-height:100%}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .view{height:58vh;min-height:320px}
+  .panel{border-left:0;border-top:1px solid var(--line);overflow:visible}
+  .top{padding:8px 10px}
+}
+@media (max-width:600px){.tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}.tabs button{white-space:normal}.tabs button{min-height:38px;padding:7px 8px;font-size:13.5px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>Phòng thí nghiệm hormone 3D</h1><p>Sinh học 11 · Bài 20 · Mô phỏng định tính</p></div>
+  <nav class="tabs" aria-label="Chọn thí nghiệm">
+    <button data-g="cut" aria-pressed="true">Cắt ngọn và tạo dáng bonsai</button>
+    <button data-g="tis" aria-pressed="false">Nuôi cấy mô và tạo cây hoàn chỉnh</button>
+  </nav>
+</header>
+<main class="app">
+  <div class="view" id="view">
+    <canvas id="c" aria-label="Khung mô phỏng 3D"></canvas>
+    <div class="legend" id="legend" hidden></div>
+    <button id="homeBtn" title="Đặt lại góc nhìn">⟲ Góc nhìn</button>
+    <div class="hint" id="hint"></div>
+  </div>
+  <aside class="panel">
+    <div class="seg sub" data-grp="cut"><button data-m="plant" aria-pressed="true">Thí nghiệm 3 cây</button><button data-m="bonsai">Tạo dáng bonsai</button></div>
+    <div class="seg sub" data-grp="tis" hidden><button data-m="culture">Thử tỉ lệ hormone</button><button data-m="regen">Tạo cây hoàn chỉnh</button></div>
+    <section data-p="plant">
+      <h2>Thí nghiệm cắt ngọn</h2>
+      <p class="mute small">Ba cây giống nhau. Cây 2 bị cắt ngọn. Cây 3 bị cắt ngọn, rồi đặt lên vết cắt một khối thạch đã áp lên ngọn cắt.</p>
+      <div class="seg" id="plantSel">
+        <button data-v="all" aria-pressed="true">Cả 3 cây</button><button data-v="0">Cây 1</button><button data-v="1">Cây 2</button><button data-v="2">Cây 3</button>
+      </div>
+      <div class="row"><button class="go" id="plantPlay">▶ Tua nhanh thời gian</button><button id="plantReset">Về lúc đầu</button></div>
+      <div class="prog"><i id="plantBar"></i></div><div class="small mute" id="plantDay">Ngày 0 (mô phỏng)</div>
+      <table style="margin-top:8px"><tbody id="plantRes"></tbody></table>
+      <h3>Hiển thị</h3>
+      <label class="sw"><input type="checkbox" id="tAux"><span class="dot" style="background:var(--aux)"></span><span>Dòng <span id="lAux">chất từ ngọn</span></span></label>
+      <label class="sw"><input type="checkbox" id="tCyt"><span class="dot" style="background:var(--cyt)"></span><span>Dòng <span id="lCyt">chất từ rễ</span></span></label>
+      <label class="sw"><input type="checkbox" id="tNames">Hiện tên hormone</label>
+      <label class="sw"><input type="checkbox" id="tSee">Nhìn xuyên chậu (thấy rễ)</label>
+      <h3>Sơ đồ vận chuyển trong thân</h3>
+      <canvas id="sch"></canvas>
+      <p class="small mute">Mũi tên đầu bằng (⊣) màu đỏ: ức chế chồi bên. Mũi tên xanh: kích thích chồi bên.</p>
+    </section>
+    <section data-p="bonsai" hidden>
+      <h2>Tạo dáng bonsai bằng cắt ngọn</h2>
+      <p class="small">1. Chạm vào thân hoặc cành ở chỗ muốn cắt.<br>2. Bấm “Tua nhanh 1 mùa” để cây mọc.<br>3. Lặp lại để cây ra nhiều tầng cành, tán dày, thấp.</p>
+      <div class="row"><button class="go" id="bSeason">▶ Tua nhanh 1 mùa</button><button id="bReset">Trồng lại cây</button></div>
+      <div class="stats" id="bStats"></div>
+      <div class="msg" id="bMsg"></div>
+      <p class="small mute" style="margin-top:10px">Nụ xanh nhỏ ở nách lá là chồi bên đang ngủ. Đốm sáng xanh là chồi vừa bật thành cành mới.</p>
+    </section>
+    <section data-p="culture" hidden>
+      <h2>Nuôi cấy mô: thay đổi auxin và cytokinin</h2>
+      <div class="seg" id="cSel"><button data-v="1" aria-pressed="true">Một bình</button><button data-v="3">So sánh 3 bình</button></div>
+      <p class="small mute" id="cNote"></p>
+      <div id="cSingle">
+        <div class="sl"><label for="cA">Auxin</label><input type="range" id="cA" min="0" max="10" step="1" value="5"><b id="cAv">5</b></div>
+        <div class="sl"><label for="cC">Cytokinin</label><input type="range" id="cC" min="0" max="10" step="1" value="5"><b id="cCv">5</b></div>
+        <p class="small" id="cRatio"></p>
+      </div>
+      <div class="row"><button class="go" id="cPlay">▶ Nuôi cấy (tua nhanh)</button></div>
+      <div class="prog"><i id="cBar"></i></div>
+      <h3>Nhật kí các lần thử</h3>
+      <table><thead><tr><th>Lần</th><th>Auxin</th><th>Cytokinin</th><th>Kết quả</th></tr></thead><tbody id="cLog"></tbody></table>
+    </section>
+    <section data-p="regen" hidden>
+      <h2>Tạo cây hoàn chỉnh từ một mẩu lá</h2>
+      <ol class="steps" id="rSteps"></ol>
+      <p id="rTask"></p>
+      <div id="rCtl">
+        <div class="sl"><label for="rA">Auxin</label><input type="range" id="rA" min="0" max="10" step="1" value="5"><b id="rAv">5</b></div>
+        <div class="sl"><label for="rC">Cytokinin</label><input type="range" id="rC" min="0" max="10" step="1" value="5"><b id="rCv">5</b></div>
+        <p class="small" id="rRatio"></p>
+        <div class="row"><button class="go" id="rPlay">▶ Nuôi cấy (tua nhanh)</button></div>
+        <div class="prog"><i id="rBar"></i></div>
+      </div>
+      <div class="fb" id="rFb"></div>
+      <div class="row"><button class="go" id="rNext" hidden>Sang bước tiếp →</button><button class="go" id="rOut" hidden>🌱 Ra ngôi</button><button id="rRestart">Làm lại từ đầu</button></div>
+    </section>
+    <p class="note">Mô phỏng định tính: chỉ minh hoạ xu hướng, không phải số liệu đo thật; thời gian tua nhanh không ứng với số ngày thật. Thiết kế: Phạm Minh Kiên.</p>
+  </aside>
+</main>
+<script>/*APP*/</script>
+</body>
+</html>
